@@ -58,11 +58,11 @@ When sending a packet whose single data byte contains ''0x00'', the device outpu
 |-
 | 1 || [[#Gerätetyp-IDs|device type ID]] 
 |-
-| 2 || Bits 0-2: checksum type ID<br/>Bits 3-6: reserved<br/>Bit 7: availability of packet statistics 
+| 2 || Bits 0-2: checksum type ID<br/>Bits 3-6: 0<br/>Bit 7: availability of packet statistics 
 |-
 | 3-4 || input buffer size
 |-
-| 5-6 || reserved
+| 5-6 || undefined
 |-
 | 7 || length of device name (without '\0' character) 
 |-
