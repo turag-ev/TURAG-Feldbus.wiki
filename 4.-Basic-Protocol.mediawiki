@@ -45,6 +45,8 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | 0x00&nbsp;0x08 || Reset all 4 packet numbers (empty packet as answer)
 |-
+| 0x00&nbsp;0x09 || Output UUID of device (uint32_t)
+|-
 | 0x00&nbsp;* || all other packages with leading 0x00 are reserved
 |}
 
@@ -88,6 +90,18 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 ! device protocol ID !! data !! description
 |-
 | - || - || the broadcast without device protocol ID and data is reserved
+|-
+| 0x00 || 0x00 || ping any device; answer: UUID of answering device
+|-
+| 0x00 || 0x00;<UUID> || ping device with given UUID; answer: empty packet
+|-
+| 0x00 || 0x00;<UUID>;0x00 || return Bus address of device with given UUID
+|-
+| 0x00 || 0x00;<UUID>;0x00;<Bus address> || set bus address of device with given UUID 
+|-
+| 0x00 || 0x01 || enable bus neighbors 
+|-
+| 0x00 || 0x02 || disable bus neighbors 
 |-
 | 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved
 |}
