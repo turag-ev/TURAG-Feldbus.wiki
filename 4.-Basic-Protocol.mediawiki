@@ -93,11 +93,11 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 |-
 | 0x00 || 0x00 || ping any device; answer: UUID of answering device
 |-
-| 0x00 || 0x00;<UUID> || ping device with given UUID; answer: empty packet
+| 0x00 || 0x00;[UUID] || ping device with given UUID; answer: empty packet
 |-
-| 0x00 || 0x00;<UUID>;0x00 || return Bus address of device with given UUID
+| 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID
 |-
-| 0x00 || 0x00;<UUID>;0x00;<Bus address> || set bus address of device with given UUID 
+| 0x00 || 0x00;[UUID];0x00;[Bus address] || set bus address of device with given UUID 
 |-
 | 0x00 || 0x01 || enable bus neighbors 
 |-
