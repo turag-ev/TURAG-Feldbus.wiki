@@ -97,7 +97,7 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 |-
 | 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID; answer: bus address
 |-
-| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID; answer: [0 - failure | 1 - success]
+| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID; answer: [0-failure|1-success]
 |-
 | 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device; answer: empty packet
 |-
