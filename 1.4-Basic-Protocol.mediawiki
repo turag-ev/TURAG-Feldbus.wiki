@@ -85,19 +85,19 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 
 {| class="wikitable"
 |-
-! device protocol ID !! data !! description
+! device protocol ID !! data !! description !!
 |-
 | - || - || the broadcast without device protocol ID and data is reserved
 |-
-| 0x00 || 0x00 || ping any device without valid bus address; answer: UUID of answering device
+| 0x00 || 0x00 || ping any device without valid bus address || UUID of answering device
 |-
-| 0x00 || 0x00;[UUID] || ping device with given UUID; answer: empty packet
+| 0x00 || 0x00;[UUID] || ping device with given UUID || empty packet
 |-
-| 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID; answer: bus address
+| 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID || bus address
 |-
-| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID; answer: [0-failure|1-success]
+| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID || [0-failure|1-success]
 |-
-| 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device; answer: empty packet
+| 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device || empty packet
 |-
 | 0x00 || 0x01 || enable bus neighbors 
 |-
