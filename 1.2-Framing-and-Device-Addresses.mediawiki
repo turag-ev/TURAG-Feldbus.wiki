@@ -44,6 +44,7 @@ The address is the first byte of every packet. It allows a maximum of 127 device
 | 0x01 ... 0x7F   || valid slave adresses                      
 |-
 | 0x80 || master address used in response to a broadcast request 
+|-
 | 0x81 ... 0xFF   || master address with coded address of origin  
 |}
 
