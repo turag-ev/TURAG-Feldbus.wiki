@@ -1,7 +1,6 @@
 = Device Discovery =
 Depending on application requirements, different device discovery schemes are possible. The following table describes the main possibilities, though combinations are possible.
 
-=== Bus addresses only ===
 {| class="wikitable"
 |-
 ! Attribute !! Bus addresses only !! random UUID discovery !! sequential UUID discovery 
