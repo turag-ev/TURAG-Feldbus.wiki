@@ -1,0 +1,179 @@
+The basic protocol must be implemented by all devices and reserves all packets whose first data byte equals zero for internal use. It provides basic functionality including
+* device discovery
+* querying of device information
+* status reporting
+
+All following packet descriptions cover only the data part of the packet and exclude the first byte (address) and the checksum.
+
+== Device Discovery ==
+Depending on application requirements, different device discovery schemes are possible.
+
+=== Bus adresses only ===
+* 
+
+
+== Device IDs ==
+Different kinds of devices can be distinguished using two IDs:
+* device protocol ID: defines the device protocol implemented by the device; range: 0x01 - 0x7F
+* device type ID: specifies the particular type of a device within the device protocol: 0x00 - 0xFF
+
+By means of the two IDs 32512 different kinds of devices can be specified using only the facilities of the basic protocol, enabling a quick distinction when discovering available devices on the bus. They can be read from the device info packet.
+
+== Reserved packets ==
+Packets specified here must be supported by all devices. Reserved packets must not be used by device protocols.
+
+{| class = "wikitable"
+|-
+! Data !! Description
+|-
+| - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
+|-
+| 0x00 || Output of [[# Device Info | Device Info packet]]
+|-
+| 0x00&nbsp;0x00 || Output of the device name (without '\0' character)
+|-
+| 0x00&nbsp;0x01 || Uptime counter output (uint32_t value; undefined if feature not available)
+|-
+| 0x00&nbsp;0x02 || Output of the version info string (without '\0' character)
+|-
+| 0x00&nbsp;0x03 || Output of the number of correctly received packets (uint32_t)
+|-
+| 0x00&nbsp;0x04 || Output of the number of buffer overflows (uint32_t)
+|-
+| 0x00&nbsp;0x05 || Output of the number of lost packets (uint32_t)
+|-
+| 0x00&nbsp;0x06 || Output of the number of checksum errors (uint32_t)
+|-
+| 0x00&nbsp;0x07 || Output of all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
+|-
+| 0x00&nbsp;0x08 || Reset all 4 packet numbers (empty packet as answer)
+|-
+| 0x00&nbsp;0x09 || Output UUID of device (uint32_t)
+|-
+| 0x00&nbsp;* || all other packages with leading 0x00 are reserved
+|}
+
+=== Device-Info ===
+When sending a packet whose single data byte contains ''0x00'', the device outputs a device information record.
+{| class="wikitable"
+|-
+! data byte number !! description
+|-
+| 0 || device protocol ID 
+|-
+| 1 || [[#Gerätetyp-IDs|device type ID]] 
+|-
+| 2 || Bits 0-2: checksum type ID<br/>Bits 3-6: 0<br/>Bit 7: availability of packet statistics 
+|-
+| 3-4 || input buffer size
+|-
+| 5-6 || undefined
+|-
+| 7 || length of device name (without '\0' character) 
+|-
+| 8 || length of version info (without '\0' character) 
+|-
+| 9-10 || frequency of uptime counter in Hz (0 indicates that the feature is not available) 
+|}
+
+=== Uptime-Counting ===
+It can sometimes be helpful for diagnostic purposes to know how long a device is already running. Therefore, the basic protocol offers a command to read an uptime counter. The uptime can be calculated with the uptime frequency from the device info. If the device does not support this feature, the uptime frequency must be 0.
+
+=== Packet statistics ===
+For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the packet statistics or not.
+
+
+== Reserved broadcasts ==
+Broadcast address = 0 and matching checksum are not specified in the table.
+
+Broadcasts specified here must be supported by all devices. Reserved broadcasts must not be used by device protocols.
+
+{| class="wikitable"
+|-
+! device protocol ID !! data !! description
+|-
+| - || - || the broadcast without device protocol ID and data is reserved
+|-
+| 0x00 || 0x00 || ping any device without valid bus address; answer: UUID of answering device
+|-
+| 0x00 || 0x00;[UUID] || ping device with given UUID; answer: empty packet
+|-
+| 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID; answer: bus address
+|-
+| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID; answer: [0-failure|1-success]
+|-
+| 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device; answer: empty packet
+|-
+| 0x00 || 0x01 || enable bus neighbors 
+|-
+| 0x00 || 0x02 || disable bus neighbors 
+|-
+| 0x00 || 0x03 || reset all bus addresses
+|-
+| 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved
+|}
+
+The same applies to fast broadcasts using a broadcast ID of 0x80.
+
+== Error conditions ==
+When communicating between the master and slaves, errors may occur which look differently from master or slave.
+
+=== Master ===
+{| class="wikitable"
+|-
+| No answer || The slave has returned nothing within the allowed response time.
+|-
+| Missing data || The slave has sent back too few data within the response time.
+|-
+| Checksum error || The received data contained errors.
+|-
+| Transmission error || The master experienced errors while sending the data.
+|}
+
+=== Slave ===
+{| class="wikitable"
+|-
+| Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the slave, this is counted as an overflow error.
+|-
+| Lost packages || This error indicates that an already received but not yet processed packet had to be discarded because a new packet is already arriving.
+|-
+| Checksum error || The packet received from the master contained errors.
+|}
+
+The sum of these three errors + the number of correctly received packets results in the sum of all packets directed to the slave incl. Broadcasts.
+
+Lost packets can usually only occur in two scenarios:
+* Immediately after sending a broadcast, the master sends any other packet.
+* A received packet is not processed or the processing takes so long that the master interprets it as lost and sends the next packet.
+
+== Device protocols ==
+Device protocols define the exact device behavior based on the basic protocol. Pre-defined device protocols are listed 
+[[home|here]]. The following paragraphs conatin design considerations for new device protocols.
+
+=== Statelessness of device protocols ===
+The specification of the basic protocol requires the communication between master and slave to be [https://en.wikipedia.org/wiki/Stateless_protocol stateless]. There are several reasons for choosing this restriction on design freedom:
+* Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
+* Stateful protocols make it harder and more difficult to access the bus in the master with multiple independent threads.
+
+Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not be seen as a recommendation to simultaneously access the bus from multiple threads. In the interest of a simple system, only one thread should be used.
+
+=== External programming of slaves via the bus ===
+Most TURAG-Feldbus devices have a bootloader that allows updating the firmware. It is active before the start of the actual program. This works as follows:
+* After starting the device, the bootloader will be active for a certain time.
+* During this time, the master can ask all devices on the bus to remain in the bootloader.
+* Devices without a bootloader have to check after powerup for a certain time, if there is bus communication and if so, stop their operation.
+* If the master does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
+
+These requirements are met by the [[BMaX Protocol]], which also builds on the TURAG-Feldbus protocol. It is implemented by the [[BMaX boot loader]].
+
+
+== Ideas ==
+* separate address space for each protocol?
+** makes smallest packet 3 bytes
+** solves problem of how to define broadcast ID because protocol ID precedes every packet
+** 1 byte more or less is not a big deal
+** how to implement switching between protocol processors?
+** compatability to legacy protocols!!!!!!
+** device info --> new command
+* Currently no benefits, but a lot of work --> not doing it
+** Keep path open for later addition
