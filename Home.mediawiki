@@ -8,7 +8,7 @@ In addition to electrical requirements, packet framing and device addresses, it 
 |-
 ! Attribute !! Description
 |-
-| elektrical basis || variable, but designed for RS-485 busses
+| electrical basis || variable, but designed for RS-485 busses
 |-
 | mode || Single-Master 
 |-
