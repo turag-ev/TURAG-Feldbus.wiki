@@ -19,7 +19,7 @@ In addition to electrical requirements, packet framing and device addresses, it 
 |}
 
 == Intended use == 
-To increase flexibility, the specification and the reference implementation allow to select only required features, meanining universal compatibility is a non-goal. Instead it is meant for smaller development groups as a utility to quickly deploy small networks of devices which need to communicate with a bus master.
+To increase flexibility, the specification and the reference implementation allow to select only required features, meanining universal compatibility is a non-goal. Instead it is targeted at smaller development groups as a utility to quickly deploy small networks of devices which need to communicate with a bus master.
 
 The focus of the protocol is on smaller devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[Basic protocol specification#External_programming_of_slaves_via_the_bus|using a bootloader]].
 
