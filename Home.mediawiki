@@ -24,9 +24,9 @@ To increase flexibility, the specification and the reference implementation allo
 The focus of the protocol is on smaller devices that can do with a simple, stateless protocol and whose communication needs are small to medium in size. The firmware of these devices can usually also be updated [[Basic protocol specification#External_programming_of_slaves_via_the_bus|using a bootloader]].
 
 == Protocol layers ==
-* [[1.-Electrical requirements|Electrical requirements]] 
-* [[2.-Framing and device addresses|Framing and device addresses]] 
-* [[4.-Basic Protocol|Basic Protocol]]
+* [[1.1-Electrical requirements|Electrical requirements]] 
+* [[1.2-Framing and device addresses|Framing and device addresses]] 
+* [[1.4-Basic Protocol|Basic Protocol]]
 
 
 == Device protocols ==
