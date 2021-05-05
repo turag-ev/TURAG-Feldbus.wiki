@@ -7,6 +7,8 @@ Depending on application requirements, different device discovery schemes are po
 |-
 | Description || All bus nodes are pre-programmed with a valid bus address. || The nodes are discovered using their UUID in a binary search and new bus addresses are assigned to all detected nodes. || Each node has the ability to disconnect it's bus neighbours from the bus. Nodes are assigned a new bus address sequentially.
 |-
+| Device identification || Bus address || UUID || UUID or position in bus
+|-
 | Device discovery || Send ping packets to all bus addresses which are expected to be present. || tbd || * delete the bus address of all nodes using a broadcast
 * let all nodes disable their neigbors using a broadcast
 * query the UUID of the only remaining device and assign it a new bus address
