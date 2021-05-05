@@ -85,27 +85,27 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 
 {| class="wikitable"
 |-
-! device protocol ID !! data !! description !! response
+! Command name !! device protocol ID !! data !! description !! response
 |-
-| - || - || the broadcast without device protocol ID and data is reserved ||
+| &nbsp; || - || - || the broadcast without device protocol ID and data is reserved ||
 |-
-| 0x00 || 0x00 || ping any device without valid bus address || UUID of answering device
+| SendBroadcastPing || 0x00 || 0x00 || ping any device without valid bus address || UUID of answering device
 |-
-| 0x00 || 0x00;[UUID] || ping device with given UUID || empty packet
+| SendUuidPing || 0x00 || 0x00;[UUID] || ping device with given UUID || empty packet
 |-
-| 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID || bus address
+| ReceiveBusAddress || 0x00 || 0x00;[UUID];0x00 || return Bus address of device with given UUID || bus address
 |-
-| 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID || [0-failure|1-success]
+| SetbusAddress || 0x00 || 0x00;[UUID];0x00;[Bus_address] || set bus address of device with given UUID || [0-failure|1-success]
 |-
-| 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device || empty packet
+| ResetBusAddress || 0x00 || 0x00;[UUID];0x01 || reset bus address of specified device || empty packet
 |-
-| 0x00 || 0x01 || enable bus neighbors  ||
+| EnableBusNeighbours || 0x00 || 0x01 || enable bus neighbors  ||
 |-
-| 0x00 || 0x02 || disable bus neighbors ||
+| DisableBusNeighbours || 0x00 || 0x02 || disable bus neighbors ||
 |-
-| 0x00 || 0x03 || reset all bus addresses ||
+| ResetAllBusAddresses || 0x00 || 0x03 || reset all bus addresses ||
 |-
-| 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved ||
+| &nbsp; || 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved ||
 |}
 
 The same applies to fast broadcasts using a broadcast ID of 0x80.
