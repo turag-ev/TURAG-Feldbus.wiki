@@ -49,7 +49,7 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |}
 
 === Device-Info ===
-When sending a packet whose single data byte contains ''0x00'', the device outputs a device information record.
+When sending a packet whose single data byte contains ''0x00'', the device outputs a device information record. There is an older, legacy variant:
 {| class="wikitable"
 |-
 ! data byte number !! description
@@ -58,7 +58,7 @@ When sending a packet whose single data byte contains ''0x00'', the device outpu
 |-
 | 1 || [[#Gerätetyp-IDs|device type ID]] 
 |-
-| 2 || Bits 0-2: checksum type ID<br/>Bits 3-6: 0<br/>Bit 7: availability of packet statistics 
+| 2 || Bits 0-2: checksum type ID<br/>Bit 3: 0 (legacy device info packet)<br />Bits 4-6: 0<br/>Bit 7: availability of packet statistics 
 |-
 | 3-4 || input buffer size
 |-
@@ -69,6 +69,42 @@ When sending a packet whose single data byte contains ''0x00'', the device outpu
 | 8 || length of version info (without '\0' character) 
 |-
 | 9-10 || frequency of uptime counter in Hz (0 indicates that the feature is not available) 
+|}
+
+The newer device info contains the UUID and moves fields which are not always required to an extended device info packet. It looks like this:
+{| class="wikitable"
+|-
+! data byte number !! description
+|-
+| 0 || device protocol ID 
+|-
+| 1 || [[#Gerätetyp-IDs|device type ID]] 
+|-
+| 2 || Bits 0-2: checksum type ID<br/>Bit 3: 1 (new device info packet)<br />Bits 4-6: 0<br/>Bit 7: availability of packet statistics 
+|-
+| 3-4 || size of extended device info packet
+|-
+| 5-8 || UUID
+|-
+| 9-10 || frequency of uptime counter in Hz (0 indicates that the feature is not available) 
+|}
+
+The extended device info contains the remaining information, including the name and version string, thus saving a few round-trips:
+{| class="wikitable"
+|-
+! data byte number !! description
+|-
+| 0 || 0
+|-
+| 1 || length of device name (without '\0' character) 
+|-
+| 2 || length of version info (without '\0' character)  
+|-
+| 3-4 || input buffer size
+|-
+| 5-x || device name
+|-
+| x || version info
 |}
 
 === Uptime-Counting ===
