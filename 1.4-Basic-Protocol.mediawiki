@@ -145,7 +145,7 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 |-
 | RequestBusAssertion || 0x00 || * 0x04
 * length of search mask, 1 byte
-* search address; 0-4 byte missing bytes are assumed to be zero || Requests all devices to generate a bit mask with the given length, perform a bitwise-and between the mask and its UUID and perform a bus low-assertion if the result matches the given search address ||
+* search address; 0-4 byte missing bytes are assumed to be zero || Requests all devices to generate a bit mask with the given length, perform a bitwise-and between the mask and its UUID and perform a bus low-assertion if the result matches the given search address || special bus low-assertion where the device actively pulls the bus low for 15 symbol times and then simply releases it.
 |-
 | &nbsp; || 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved ||
 |}
