@@ -3,7 +3,7 @@ Depending on application requirements, different device discovery schemes are po
 
 {| class="wikitable"
 |-
-! Attribute !! Bus addresses only !! random UUID discovery !! sequential UUID discovery 
+! Attribute !! Bus addresses only !! binary UUID search !! sequential UUID discovery 
 |-
 | Description || All bus nodes are pre-programmed with a valid bus address. || The nodes are discovered using their UUID in a binary search and new bus addresses are assigned to all detected nodes. || Each node has the ability to disconnect it's bus neighbours from the bus. Nodes are assigned a new bus address sequentially.
 |-
