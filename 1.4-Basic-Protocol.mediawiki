@@ -127,6 +127,8 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 |-
 | &nbsp; || - || - || the broadcast without device protocol ID and data is reserved ||
 |-
+| NopBroadcast || 0x00 || - || Does nothing, but can be used to wake up sleeping devices before doing actual communication, when the GoToSleep broadcast was used. ||
+|-
 | SendBroadcastPing || 0x00 || 0x00 || ping any device without valid bus address || UUID of answering device
 |-
 | SendUuidPing || 0x00 || 0x00;[UUID] || ping device with given UUID || empty packet
@@ -146,6 +148,8 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 | RequestBusAssertion || 0x00 || * 0x04
 * length of search mask, 1 byte (value range: 1-32)
 * search address; 0-4 byte missing bytes are assumed to be zero || Requests all devices to generate a bit mask with the given length, perform a bitwise-and between the mask and its UUID and perform a bus low-assertion if the result matches the given search address || special bus low-assertion where the device actively pulls the bus low for 15 symbol times and then simply releases it.
+|-
+| GoToSleep || 0x00 || 0x05 || Requests the device to enter a powerdown mode. It should be able to wake up upon bus traffic, but it is allowed to take some time for that. The NopBroadcast can be used to wake up devices before doing actual communication. ||
 |-
 | &nbsp; || 0x00 ||&nbsp;*&nbsp;|| all broadcasts with device protocol ID 0x00 are reserved ||
 |}
