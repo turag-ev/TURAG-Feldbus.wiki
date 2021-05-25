@@ -9,7 +9,9 @@ Depending on application requirements, different device discovery schemes are po
 |-
 | Device identification || Bus address || UUID || UUID or position in bus
 |-
-| Device discovery || Send ping packets to all bus addresses which are expected to be present. || tbd || * delete the bus address of all nodes using a broadcast
+| Device discovery || Send ping packets to all bus addresses which are expected to be present. || * Use the RequestBusAssertion broadcast successively with increasing search mask to identifiy available devices utilizing binary search. This requires 32 requests per device. 
+* delete the bus address of all nodes using the ResetAllBusAddresses broadcast 
+* assign appropriate bus addresses using the SetBusAddress broadcast || * delete the bus address of all nodes using the ResetAllBusAddresses broadcast
 * let all nodes disable their neigbors using a broadcast
 * query the UUID of the only remaining device and assign it a new bus address
 * let the discovered node enable it's neighbor
