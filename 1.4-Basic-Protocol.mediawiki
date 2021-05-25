@@ -149,7 +149,7 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 * length of search mask, 1 byte (value range: 0-32)
 * search address; 0-4 byte missing bytes are assumed to be zero || Requests all devices to generate a bit mask with the given length, perform a bitwise-and between the mask and its UUID and perform a bus assertion if the result matches the given search address || special bus assertion where the device actively pulls the bus low for 15 symbol times and then simply releases it.
 |-
-| RequestBusAssertionIfNoAddress || 0x00 || same as RequestBusAssertion broadcast || same as RequestBusAssertion broadcast, but only applies to devices which do not have a valid bus address. || same as RequestBusAssertion  broadcast
+| RequestBusAssertion&#8203;IfNoAddress || 0x00 || same as RequestBusAssertion broadcast || same as RequestBusAssertion broadcast, but only applies to devices which do not have a valid bus address. || same as RequestBusAssertion  broadcast
 |-
 | GoToSleep || 0x00 || 0x06 || Requests the device to enter a powerdown mode. It should be able to wake up upon bus traffic, but it is allowed to take some time for that. The NopBroadcast can be used to wake up devices before doing actual communication. ||
 |-
