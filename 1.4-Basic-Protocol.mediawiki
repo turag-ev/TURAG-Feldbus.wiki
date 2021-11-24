@@ -23,7 +23,7 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
 |-
-| 0x00 || Output of [[# Device Info | Device Info packet]]
+| 0x00 || Output of [[1.4-Basic-Protocol#DeviceInfo|Device Info packet]]
 |-
 | 0x00&nbsp;0x00 || Return the device name (without '\0' character)
 |-
