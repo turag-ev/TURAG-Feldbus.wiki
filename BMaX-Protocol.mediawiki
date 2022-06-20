@@ -1,0 +1,214 @@
+====== BMaX-Protokoll ======
+BMaX = **B**ootloader for At**M**ega **a**nd **X**mega\\
+Wird mittlerweile auch für STM32-ASEBs verwendet.
+
+Dieser Artikel beschreibt das Kommunikationsprotokoll zur Implementierung von Bootloadern für kleine Mikrocontroller, die Teil eines TURAG-Feldbusses sind. Dabei ist vorgesehen, dass der Bootloader stets vor dem Start der eigentlichen Geräte-Firmware ausgeführt wird. Für einen eingestellten Zeitraum lauscht das Gerät auf dem Bus. Empfängt es in dieser Zeit einen Broadcast zum Aktivieren des Bootloaders, so bleibt dieser aktiv. Andernfalls wird nach Ablauf der Zeit die Ausführung der Geräte-Firmware gestartet.
+
+Das Protokoll wird vom [[050_software:turag-software:bmax-bootloader]] implementiert.
+
+
+===== Spezifikationen =====
+Die Werte sollten nicht geändert werden, um eine maximale Kompatibilität zu erreichen.
+
+^ Typ ^ Wert ^ Kommentar ^
+| Baudrate  | 500000 | |
+| Checksumme | CRC8_icode |
+| Adresslänge | 2 Byte |
+| Startdelay | 100ms | Zeit, bis der Bootloader automatisch in das Programm springt.  |
+
+
+
+===== Timing =====
+  * Wird ein Slave gestartet (mit Strom versorgt), welches über einen BMaX-Bootloader verfügt, so ist dieser zuerst aktiv.
+  * Der Bootloader ist 100 ms aktiv. Nach Ablauf dieser Zeit wird die eigentliche Gerätefirmware gestartet, wenn vom Master nicht ein "Enter Bootloader"-Broadcast-Paket empfangen wurde. Diese Broadcast-Pakete sollten vom Master mit einem zeitlichen Abstand von 20 ms gesendet werden; beginnend unmittelbar vor Power-Up des Bus-Teilnehmers.  
+  * Wurde der Bootloader in einem Gerät aktiviert, bleibt er aktiv, bis der Master einen "Start Program"-Broadcast sendet.
+  * Um Konflikte zu vermeiden, ist auf allen Geräten am Bus entweder immer der Bootloader oder das Programm aktiv, weshalb die Befehle zum Bootloader aktivieren/Programm starten auch nur als Broadcast verfügbar sind. Verfügt eines der Geräte über keinen Bootloader, so sollte das Bootloader-Verhalten so gut wie möglich imitiert werden, um später den Ablauf einer möglichen Übertragung nicht zu stören.
+  * Will der Master keines der Geräte programmieren, so wartet er mindestens 500 ms, bevor er seine Kommunikation aufnimmt.
+
+===== Praxis-Tipps =====
+Das gesamte Timing kann sich in der Praxis als Herausforderung erweisen, da potenziell alle Bus-Teilnehmer eine unterschiedliche Startup-Time haben können, die im ungünstigsten Fall auch die minimale Wartezeit von 500 ms übersteigen kann. Durch die Robustheit des Bootloaders sollten sich die Probleme allerdings in Grenzen halten. Im Wesentlichen gibt es 3 Fälle zu betrachten:
+  - Das Timing passt und der Master nimmt seine Kommunikation erst auf, wenn alle Busteilnehmer den Bootloader bereits verlassen haben: idaler Fall, hier gibt es nichts zu tun.
+  - Der Master nimmt seine Kommunikation zu früh auf und alle Bus-Parameter sind für Bootloader- und Normalbetrieb identisch (Baudrate, Checksumme, Adresslänge): solange eines der Geräte noch im Bootloader ist, kann es hier zu Konflikten kommen, wenn es Adressdoppelungen gibt. Die Chance, das versehentlich Bootloader-Befehle ausgeführt werden ist allerdings sehr gering, nicht zuletzt da der Befehl "Unlock Bootloader" notwendig ist, um den Flash zu beschreiben.
+  - Der Master nimmt seine Kommunikation zu früh auf und die Bus-Parameter sind verschieden: auch hier kann es zu Konflikten kommen, was allerdings noch unwahrscheinlicher ist, als bei gleichen Parametern.
+
+In der Praxis bietet es sich daher beispielsweise an, den Normalbetrieb mit 8-Bit-Adressen und den Bootloaderbetrieb mit 16-Bit breiten Adressen durchzuführen, was das Kollisionsrisiko erheblich senkt. Ist die Baudrate in beiden Modi gleich, so könnte der Master außerdem während seine Wartezeit "Start Program"-Broadcasts versenden.
+
+Da es in den Konfliktfällen recht unwahrscheinlich ist, dass ein "Enter Bootloader"-Broadcast korrekt erkannt wird, ist die Chance recht hoch, dass das Gerät kurze Zeit später verfügbar ist und der Fehler gar nicht auffällt (was gut oder schlecht sein kann).
+
+===== Befehle =====
+Die folgenden Befehle müssen von allen Geräten unterstützt werden. Weitere Befehle wie Flash lesen/schreiben sind platform-abhängig und werden weiter unten erläutert. Bevor diese verwendet werden können, muss allerdings immer der "Unlock Bootloader"-Befehl ausgeführt werden. Wird einer der platform-abhängigen Befehle vorher benutzt, so ist diese Anfrage zu inorieren oder mit einem Fehler zu beantworten.
+
+^ Befehl ^ HEX-Wert ^ Kommentar ^
+| Get-MCU-ID | 0x01 | Liest die ID des Controller-Typs aus |
+| Unlock Bootloader | 0x02 | Nötig, um alle architektur-spezifischen Befehle freizuschalten |
+| weitere Befehle sind platform-abhängig |||
+^ Broadcasts ^^^
+| Enter Bootloader | 0xA1 | Aktiviert den Bootloader (verhindert das Starten des Programms nach Ablauf des Timeouts) |
+| Start Programm  | 0xAF | Startet die Programm-Section |
+
+
+===== Pakete =====
+In der folgenden Darstellung werden zur besseren Übersicht Adresse und Checksumme, die das Basisprotokoll vorschreibt, weggelassen.
+
+Notation: <0xXX> oder <... [n]> wobei n für die Größe des Feldes in Byte steht.
+
+Short- und Longwerte werden als Little Endian übertragen.
+
+
+==== Get-MCU-ID ====
+**Befehl**: <0x01>
+
+**Antwort**: <MCU-ID [2]>
+
+
+==== Unlock Bootloader ====
+**Befehl**: <0x02><MCU-ID [2]><0x42><0x66>
+
+Dieser Befehl schaltet die Verwendung weiterer, platform-abhängiger Befehle frei.
+
+=== Antworten ===
+8 Bit-Wert.
+  * 0: Befehle aktiviert
+  * ungleich 0: Befehl nicht akzeptiert, Befehle weiterhin gesperrt.
+
+
+==== Bootloader aktivieren ====
+Da auf dem Bus stets alle Geräte im Bootloader sein sollten (Vermeidung von Konflikten z.B. durch unterschiedliche Baudraten, Adressdoppelungen etc.), wird der Bootloader mit einem Broadcast-Befehl aktiviert. Um sicherzustellen, dass alle Geräte den Broadcast empfangen, sollte er mehrere Male hintereinander gesendet werden. Zwischen den Broadcasts können z.B. [[040_programmierung:protokolle_busse:turag-simplebus#reservierte_pakete|Ping-Pakete]] gesendet oder der Get-MCU-ID-Befehl benutzt werden um die Verfügbarkeit eines bestimmten Gerätes zu verifizieren. Dann sollte allerdings Sorge getragen werden, dass das Sendefenster der Broadcasts eine gewisse Zeit nicht unterschreitet, damit auch Geräte mit höherer Startup-Time sicher in den Bootloader befördert werden.
+
+**Broadcast-Befehl**: <0x04><0xA1>
+
+==== Programm starten ====
+Per Broadcast kann auf allen Geräten mit aktivem Bootloader das Programm (Programm-Section - 0x00) gestartet werden. 
+
+Dieser Broadcast sollte nur einmal versendet werden da es ansonsten zu Bus-Konflikten kommen kann. Da dadurch andererseits nicht garantiert werden kann, dass auch wirklich alle Geräte den Bootloader verlassen konnten, ist es am besten nach dem Aktualisieren eines Gerätes das gesamte System neu zu starten, statt diesen Befehl zu benutzen.
+
+**Broadcast-Befehl**: <0x04><0xAF>
+
+
+
+====== Architekturen ======
+===== AVR Atmega =====
+^ Befehl ^ HEX-Wert ^ Kommentar ^
+| Get Page size | 0x11 | Liest die page size aus |
+| Get Fuses | 0x12 | Liest die Fuse-Bytes aus |
+| Get Flash Size | 0x13 | Liest die Größe des Flash-Speichers aus |
+| Page Write | 0xAA| Überträgt eine Seite, schreibt sie in den Flash und verifiziert den Vorgang |
+| Data Read | 0xAB | Liest Daten vom Gerät und überträgt sie an den Host |
+
+==== Get Page size ====
+**Befehl**: <0x11>
+
+**Antwort**: <low Byte><high Byte>
+
+
+==== Get Fuses ====
+**Befehl**: <0x12>
+
+**Antwort**: <Low-Fuse><High-Fuse><Extended-Fuse>
+
+==== Get Flash Size ====
+**Befehl**: <0x13><Beschreibbare Größe 0|1>
+
+**Antwort**: <Größe [4]>
+
+
+==== Data Read ====
+**Befehl**: <0xAB><Adresse [4]><Länge [2]>
+
+Zum lesen beliebiger Datenpakete aus dem Speicher des Gerätes.
+Die maximale Länge entspricht der Page-Größe.
+
+=== Antworten ===
+<Error Code><Daten [n]>
+
+^ Errorcode ^ HEX-Wert ^ Kommentar ^
+| Success | 0x00 | |
+| Failure address| 0xFB | Ungültige Adresse  |
+| Not supported | 0xFC | Wenn das Gerät den Vorgang nicht unterstützt (zB weil der Bootloader sonst zu groß geworden wäre) |
+
+Da das Basis-Protokoll vorschreibt, dass Antworten von Slaves eine feste Länge haben müssen, enthält das Antwortpaket auch im Fehlerfall einen entsprechenden Datensatz, dessen Inhalt dann allerdings nicht definiert ist. Dadurch wird sichergestellt, dass auf Basisseite des Protokolls keine Fehlpakete entstehen. Der Master muss also anhand der Menge der Daten die angefordert werden die Größe des Antwortpaketes ermitteln. Dabei muss beim Anfragen der Daten unbedingt die Größe des Gerätepuffers berücksichtigt werden. Übersteigt die Länge des Antwortpaketes die Größe des Puffers, so ist die Geräteantwort nicht definiert. In der Praxis bedeutet das, dass das Auslesen größerer Datenmengen in mehrere kleine aufgeteilt werden muss. Außerdem kann es auch keinen Fehlercode geben, der eine ungültige Länge anzeigt.
+
+
+==== Page Write ====
+**Befehl**: <0xAA><Adresse [4]><Daten [n]>
+
+Beschreibt eine Seite im Flash. Die Anzahl der Daten muss der Page-Größe entsprechen. Die Daten werden in die Page geschrieben, in der die Adresse liegt.
+
+Die Adresse ist Little Endian.
+
+Da das Beschreiben der Seite durchaus einige Millisekunden dauern kann, muss der Busmaster entsprechend länger auf die Antwort warten. Ansonsten könnte das Bus-Timeout erreicht werden, obwohl tatsächlich gar kein wirklicher Fehler aufgetreten ist.
+
+=== Antworten ===
+
+^ Bezeichnung ^ HEX-Wert ^ Kommentar ^
+| Success | 0x00 | Ordentlich geschriebene Page |
+| Failure size| 0xFA | Ungültige Page-Größe  |
+| Failure address| 0xFB | Ungültige Adresse (gesendet oder geschrieben) |
+| Failure content | 0xFD | Fehlerhaft geschriebene Page (Verifizierung schlug fehl) |
+
+
+===== AVR Xmega =====
+^ Befehl ^ HEX-Wert ^ Kommentar ^
+| Get Page size | 0x11 | Liest die page size aus |
+| Get Fuses | 0x12 | Liest die Fuse-Bytes aus |
+| Get Flash Size | 0x13 | Liest die Größe des Flash-Speichers aus |
+| Get Revision ID | 0x14 | Liest die Hardware-Revision aus |
+| Page Write | 0xAA| Überträgt eine Seite, schreibt sie in den Flash und verifiziert den Vorgang |
+| Data Read | 0xAB | Liest Daten vom Gerät und überträgt sie an den Host |
+
+==== Get Page size ====
+**Befehl**: <0x11>
+
+**Antwort**: <low Byte><high Byte>
+
+
+==== Get Fuses ====
+**Befehl**: <0x12>
+
+**Antwort**: <Fuse-Maske><Fuse0><Fuse1><Fuse2><Fuse3><Fuse4><Fuse5><Fuse6>
+
+Die Fuse-Maske wird benutzt um anzuzeigen, welche Fuse-Bytes verfügbar sind. Die Bit-Nummer entspricht dem Index des Fuse-Bytes.
+
+==== Get Flash Size ====
+**Befehl**: <0x13><Beschreibbare Größe 0|1>
+
+**Antwort**: <Größe [4]>
+
+==== Get Revision ID ====
+**Befehl**: <0x14>
+
+**Antwort**: <Revision ID>
+
+==== Data Read ====
+**Befehl**: <0xAB><Adresse [4]><Länge [2]>
+
+Zum lesen beliebiger Datenpakete aus dem Speicher des Gerätes.
+Die maximale Länge entspricht der Page-Größe.
+
+=== Antworten ===
+<Error Code><Daten [n]>
+
+^ Errorcode ^ HEX-Wert ^ Kommentar ^
+| Success | 0x00 | |
+| Failure address| 0xFB | Ungültige Adresse  |
+
+Da das Basis-Protokoll vorschreibt, dass Antworten von Slaves eine feste Länge haben müssen, enthält das Antwortpaket auch im Fehlerfall einen entsprechenden Datensatz, dessen Inhalt dann allerdings nicht definiert ist. Dadurch wird sichergestellt, dass auf Basisseite des Protokolls keine Fehlpakete entstehen. Der Master muss also anhand der Menge der Daten die angefordert werden die Größe des Antwortpaketes ermitteln. Dabei muss beim Anfragen der Daten unbedingt die Größe des Gerätepuffers berücksichtigt werden. Übersteigt die Länge des Antwortpaketes die Größe des Puffers, so ist die Geräteantwort nicht definiert. In der Praxis bedeutet das, dass das Auslesen größerer Datenmengen in mehrere kleine aufgeteilt werden muss. Außerdem kann es auch keinen Fehlercode geben, der eine ungültige Länge anzeigt.
+
+
+==== Page Write ====
+**Befehl**: <0xAA><Adresse [4]><Daten [n]>
+
+Beschreibt eine Seite im Flash. Die Anzahl der Daten muss der Page-Größe entsprechen. Die Daten werden in die Page geschrieben, in der die Adresse liegt.
+
+Die Adresse ist Little Endian.
+
+Da das Beschreiben der Seite durchaus einige Millisekunden dauern kann, muss der Busmaster entsprechend länger auf die Antwort warten. Ansonsten könnte das Bus-Timeout erreicht werden, obwohl tatsächlich gar kein wirklicher Fehler aufgetreten ist.
+
+=== Antworten ===
+
+^ Bezeichnung ^ HEX-Wert ^ Kommentar ^
+| Success | 0x00 | Ordentlich geschriebene Page |
+| Failure size| 0xFA | Ungültige Page-Größe  |
+| Failure address| 0xFB | Ungültige Adresse (gesendet oder geschrieben) |
+| Failure content | 0xFD | Signalisiert eine Unordentlich geschriebene Page (Verifizierung schlug fehl) |
+
