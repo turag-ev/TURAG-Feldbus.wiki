@@ -42,7 +42,7 @@ The following table lists pre-defined device protocols which cover common commun
 |-
 | 0x03 || [[Simple IO Protocol|Simple&nbsp;IO&nbsp;Protocol]] || Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally named ASEB protocol).
 |-
-| 0x04 || [[BMaX Protocol|BMaX&nbsp;Protocol]] || bootloader protocol
+| 0x04 || [[BMaX Protocol|BMaX&nbsp;Protocol]] || Bootloader protocol.
 |-
 | 0x05 || reserved ||
 |}
