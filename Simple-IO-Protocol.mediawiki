@@ -1,0 +1,64 @@
+Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally named ASEB protocol).
+
+== Overview ==
+* A maximum of 16 channels are supported for each input and output type, the exact number can be set.
+* An index is assigned to each channel.
+* All input values are read out at once with the Sync command.
+* Outputs are set with separate commands.
+* Setting initial values is error-free by definition - the device should ensure that this is fulfilled.
+* Outputs can have an initial value other than 0. Therefore it is possible to read the status of outputs.
+
+16-bit values are transmitted as Little Endian.
+
+{| class="wikitable"
+|-
+! IO type !! Index range !! Description
+|-
+| Digital Inputs|| 1-16 || Transmitted as a 16-bit bit mask regardless of the exact number.
+|-
+| Analog Inputs|| 17-32|| Signed 16 bit values.
+|-
+| Digital Outputs || 33-48 || Transmitted as byte value.
+|-
+| Analog Outputs|| 49-64 || Signed 16 bit values.
+|}
+
+== Basic commands ==
+{| class="wikitable"
+|-
+! Name !! Request !! Response 
+|-
+| Sync || <code><0xFF></code>  || <code>[<digital inputs if at least one available, 2 byte>][<1. analog input, 2 byte>][<2. analog input>][...]</code>
+|-
+| Set digital output || <code><Index><Byte></code> || <code><empty packet></code>
+|-
+| Set analog output || <code><Index><Low-Byte><High-Byte></code> || <code><empty packet></code>
+|-
+| Read digital output value || <code><Index></code> || <code><Byte></code>
+|-
+| Read analog output value || <code><Index></code> || <code><Low-Byte><High-Byte></code>
+|}
+
+
+
+== Extended commands ==
+Commands to query information about the available channels. The request always consists of one byte with the command + possibly the index of a channel. The answer is usually a number with a length between 1 and 4 bytes.
+
+{| class="wikitable"
+|-
+! Command !! Command Key !! Channel index required as 2. byte? !! Response length 
+|-
+| Length of a Sync Response || 0xF4  || - || uint8 
+|-
+| Number of digital inputs || 0xF7  || - || uint8 
+|-
+| Number of digital outputs || 0xF8  || - || uint8 
+|-
+| Number of analog inputs || 0xF9  || - || uint8 
+|-
+| Number of analog outputs || 0xFC  || - || uint8 
+|-
+| Length of channel label || 0xF6  || yes || uint8 
+|-
+| Channel label || 0xF5  || yes || ''variable'' 
+|}
