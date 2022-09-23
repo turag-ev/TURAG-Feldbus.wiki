@@ -23,6 +23,8 @@ Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally n
 | Analog Outputs|| 49-64 || Signed 16 bit values.
 |}
 
+''The first byte of a packet (address) and the last (checksum) are left out in all packet representations on this page.''
+
 == Basic commands ==
 {| class="wikitable"
 |-
