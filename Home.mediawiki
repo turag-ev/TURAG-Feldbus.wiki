@@ -36,13 +36,13 @@ The following table lists pre-defined device protocols which cover common commun
 |-
 ! ID !! protocol name !! description
 |-
-| 0x01 || [[Flexible IO protocol]] || IO protocol which works by defining an IO table with configurable data types.
+| 0x01 || [[Flexible IO protocol|Flexible&nbsp;IO&nbsp;protocol]] || IO protocol which works by defining an IO table with configurable data types.
 |-
 | 0x02 || reserved ||
 |-
-| 0x03 || [[Simple IO Protocol]] || Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally named ASEB protocol).
+| 0x03 || [[Simple IO Protocol|Simple&nbsp;IO&nbsp;Protocol]] || Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally named ASEB protocol).
 |-
-| 0x04 || [[BMaX Protocol]] || bootloader protocol
+| 0x04 || [[BMaX Protocol|BMaX&nbsp;Protocol]] || bootloader protocol
 |-
 | 0x05 || reserved ||
 |}
