@@ -1,6 +1,6 @@
 Simple IO protocol supporting binary and 16 bit analog in-/outputs (originally named ASEB protocol).
 
-''The first byte of a packet (address) and the last (checksum) are left out in all packet representations on this page.''
+''The first byte of a packet (address) and the last (checksum) are left out in all packet descriptions/representations on this page.''
 
 == Overview ==
 * A maximum of 16 channels are supported for each input and output type, the exact number can be set.
