@@ -1,0 +1,78 @@
+This protocol allows a device to define a table of registers which can be read and written by the host. The registers are defined by:
+* an index key
+* the name of the register
+* the data type: char, short, long, float
+* the access mode: read-only or write-only
+* an optional conversion factor to be applied by the host when exchanging data values with the device
+
+== Commands ==
+''The first byte of a packet (address) and the last (checksum) are left out in all packet descriptions/representations on this page.''
+
+{| class="wikitable"
+|-
+! Request !! Response !! Description
+|-
+| <code><Key></code> || <code><Byte></code>  || rowspan="3" | Read a register value (response depending on data type of the requested register)
+|-
+| <code><Key></code> || <code><Lowbyte><Highbyte></code>  
+|-
+| <code><Key></code> || <code><Lowbyte0><Lowbyte1><Highbyte0><Highbyte1></code>  
+|-
+| <code><Key><Byte></code> || <code><></code>  || rowspan="3" | Set register value (request depending on data type of the requested register)
+|-
+| <code><Key><Lowbyte><Highbyte></code> || <code><></code>  
+|-
+| <code><Key><Lowbyte0><Lowbyte1><Highbyte0><Highbyte1></code> || <code><></code>  
+|-
+| <code><Key><0><0><0></code> || <code><access mode, byte><data type, byte><conversion factor, float></code> || Read the definition of the specified register 
+|-
+| <code><1><1><1><1></code> || <code><number of registers, byte></code> || Read the number of available registers 
+|-
+| <code><Key><2><2><2></code> || <code><length of register name, byte></code> || Read the length of the registers name
+|-
+| <code><Key><3><3><3></code> || <code><char 0><char 1>...<char n></code> || Read the name of the register (not null-terminated)
+|-
+| <code><0xFF><0x00><Key 1><Key 2>…<Key n></code> || <code><0x00></code>: output table rejected<br/><code><0x01></code>: output table accepted || Define the output table returned by the compound output command
+|- 
+| <code><0xFF><0x01></code> || <code><max entries></code> || Read the maximum number of table entries supported by the compound output command
+|-
+| <code><0xFF></code> || ''depends on the output table definition'' || Compound output command: returns all values as defined in the output table
+|}
+
+Available data types:
+{| class="wikitable"
+|-
+! Data type !! Length !! Description
+|-
+| 0 || - || Unavaible register. Can be useful to remove a register without changing the keys of the remaining ones.
+|-
+| 1 || 1 || signed char (int8)
+|-
+| 2 || 2 || signed short (int16)
+|-
+| 3 || - || invalid value
+|-
+| 4 || 4 || signed int (int32)
+|-
+| 5 || - || Label-only register. One use case could be for the host software to display it as some kind of group label.
+|-
+| 6 || float || single accuracy floating point
+|}
+
+Available access modes:
+{| class="wikitable"
+|-
+! Access mode !! Description
+|-
+| 0 || Read-only: An input value, for example the reading of an adc measurement.
+|-
+| 1 || Write-only: An output value, for example the desired speed of a motor. The host can also read it, but the device must never change it by itself.
+|}
+== Remarks ==
+* Valid register keys lie in the range from <code>0x01</code> to <code>0xFE</code>.
+* Register values are transmitted in little endian byte order.
+* When using any of the commands with a key which was not defined by the device, it will not return any answer at all.
+* When trying to read a register with a data type other than 1, 2, 4 or 6, it will not return any answer at all.
+* When trying to set a register which is read-only or has a data type other than 1, 2, 4 or 6, it will not return any answer at all.
+* When setting a value the host can either send 1, 2 or 4 bytes for data types 1, 2 or 4. Missing data will be set to zero, exceeding data is discarded.
+* If a device needs to support a register with read-write semantics (for example the speed of a motor), than this has to be modeled using two registers: a write-only register ("desired speed") and a read-only register ("measured/actual speed").
