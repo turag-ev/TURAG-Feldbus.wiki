@@ -3,9 +3,7 @@ The basic protocol must be implemented by all devices and reserves all packets w
 * querying of device information
 * status reporting
 
-All following packet descriptions cover only the data part of the packet and exclude the first byte (address) and the checksum.
-
-
+''The first byte of a packet (address) and the last (checksum) are left out in all packet descriptions/representations on this page.''
 
 == Device IDs ==
 Different kinds of devices can be distinguished using two IDs:
@@ -58,7 +56,7 @@ When sending a packet whose single data byte contains ''0x00'', the device outpu
 |-
 | 0 || device protocol ID 
 |-
-| 1 || [[#Gerätetyp-IDs|device type ID]] 
+| 1 || device type ID
 |-
 | 2 || Bits 0-2: checksum type ID<br/>Bit 3: 0 (legacy device info packet)<br />Bits 4-6: 0<br/>Bit 7: availability of packet statistics 
 |-
@@ -80,7 +78,7 @@ The newer device info contains the UUID and moves fields which are not always re
 |-
 | 0 || device protocol ID 
 |-
-| 1 || [[#Gerätetyp-IDs|device type ID]] 
+| 1 || device type ID
 |-
 | 2 || Bits 0-2: checksum type ID<br/>Bit 3: 1 (new device info packet)<br />Bits 4-6: 0<br/>Bit 7: availability of packet statistics 
 |-
@@ -159,64 +157,52 @@ Broadcasts specified here must be supported by all devices. Reserved broadcasts 
 The same applies to fast broadcasts using a broadcast ID of 0x80.
 
 == Error conditions ==
-When communicating between the master and slaves, errors may occur which look differently from master or slave.
+When communicating between the host and the devices, errors may occur which look differently from either side.
 
-=== Master ===
+=== Host ===
 {| class="wikitable"
 |-
-| No answer || The slave has returned nothing within the allowed response time.
+| No answer || The device returned no data within the allowed response time.
 |-
-| Missing data || The slave has sent back too few data within the response time.
+| Missing data || The device returned too little data within the response time.
 |-
 | Checksum error || The received data contained errors.
 |-
-| Transmission error || The master experienced errors while sending the data.
+| Transmission error || The host experienced errors while sending the data.
 |}
 
-=== Slave ===
+=== Device ===
 {| class="wikitable"
 |-
-| Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the slave, this is counted as an overflow error.
+| Overflow || If the buffer in the device is insufficient to store the complete packet, it must be discarded. If the packet was actually addressed to the device, this is counted as an overflow error.
 |-
-| Lost packages || This error indicates that an already received but not yet processed packet had to be discarded because a new packet is already arriving.
+| Lost packets || This error indicates that an already received but not yet processed packet had to be discarded because a new packet is already arriving.
 |-
-| Checksum error || The packet received from the master contained errors.
+| Checksum error || The packet received from the host contained errors.
 |}
 
-The sum of these three errors + the number of correctly received packets results in the sum of all packets directed to the slave incl. Broadcasts.
+The sum of these three errors + the number of correctly received packets results in the sum of all packets directed to the device including Broadcasts.
 
 Lost packets can usually only occur in two scenarios:
-* Immediately after sending a broadcast, the master sends any other packet.
-* A received packet is not processed or the processing takes so long that the master interprets it as lost and sends the next packet.
+* Immediately after sending a broadcast, the host sends any other packet.
+* A received packet is not processed or the processing takes so long that the host interprets it as lost and sends the next packet.
 
 == Device protocols ==
 Device protocols define the exact device behavior based on the basic protocol. Pre-defined device protocols are listed 
-[[home|here]]. The following paragraphs conatin design considerations for new device protocols.
+[[home|here]]. The following paragraphs contain design considerations for new device protocols.
 
 === Statelessness of device protocols ===
-The specification of the basic protocol requires the communication between master and slave to be [https://en.wikipedia.org/wiki/Stateless_protocol stateless]. There are several reasons for choosing this restriction on design freedom:
-* Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex.
-* Stateful protocols make it harder and more difficult to access the bus in the master with multiple independent threads.
+The specification of the basic protocol requires the communication between host and devices to be [https://en.wikipedia.org/wiki/Stateless_protocol stateless]. There are several reasons for choosing this restriction on design freedom:
+* Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex and a different protocol should be used.
+* Stateful protocols make it more difficult to access the bus from the host with multiple independent threads.
 
 Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not be seen as a recommendation to simultaneously access the bus from multiple threads. In the interest of a simple system, only one thread should be used.
 
 === External programming of slaves via the bus ===
 Most TURAG-Feldbus devices have a bootloader that allows updating the firmware. It is active before the start of the actual program. This works as follows:
 * After starting the device, the bootloader will be active for a certain time.
-* During this time, the master can ask all devices on the bus to remain in the bootloader.
+* During this time, the host can ask all devices on the bus to remain in the bootloader.
 * Devices without a bootloader have to check after powerup for a certain time, if there is bus communication and if so, stop their operation.
-* If the master does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
+* If the host does not want to upgrade the firmware, he must wait a certain minimum of time before he starts communicating on the bus to make sure all devices have left their bootloader.
 
 These requirements are met by the [[BMaX Protocol]], which also builds on the TURAG-Feldbus protocol. It is implemented by the [[BMaX boot loader]].
-
-
-== Ideas ==
-* separate address space for each protocol?
-** makes smallest packet 3 bytes
-** solves problem of how to define broadcast ID because protocol ID precedes every packet
-** 1 byte more or less is not a big deal
-** how to implement switching between protocol processors?
-** compatability to legacy protocols!!!!!!
-** device info --> new command
-* Currently no benefits, but a lot of work --> not doing it
-** Keep path open for later addition
