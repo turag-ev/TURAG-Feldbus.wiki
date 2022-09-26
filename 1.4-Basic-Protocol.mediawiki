@@ -189,16 +189,9 @@ Lost packets can usually only occur in two scenarios:
 
 == Device protocols ==
 Device protocols define the exact device behavior based on the basic protocol. Pre-defined device protocols are listed 
-[[home|here]]. The following paragraphs contain design considerations for new device protocols.
+[[home|here]]. It is recommended to stick to simple, stateless approaches as they are much less error-prone.
 
-=== Statelessness of device protocols ===
-The specification of the basic protocol requires the communication between host and devices to be [https://en.wikipedia.org/wiki/Stateless_protocol stateless]. There are several reasons for choosing this restriction on design freedom:
-* Stateful protocols are more complicated than stateless ones. This applies equally to specification and implementation. The bus devices of the TURAG-Feldbus bus are simple devices. If the device requirements do not allow a stateless protocol, the device is too complex and a different protocol should be used.
-* Stateful protocols make it more difficult to access the bus from the host with multiple independent threads.
-
-Although the support of multiple threads is mentioned as a reason to limit the protocol, this should not be seen as a recommendation to simultaneously access the bus from multiple threads. In the interest of a simple system, only one thread should be used.
-
-=== External programming of slaves via the bus ===
+== External programming of slaves via the bus ==
 Most TURAG-Feldbus devices have a bootloader that allows updating the firmware. It is active before the start of the actual program. This works as follows:
 * After starting the device, the bootloader will be active for a certain time.
 * During this time, the host can ask all devices on the bus to remain in the bootloader.
