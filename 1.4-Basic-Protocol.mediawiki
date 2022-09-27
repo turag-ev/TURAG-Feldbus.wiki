@@ -45,7 +45,7 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | <code><0x00><0x0A></code> || ''variabel'' || Return the extended device info packet. Not available when the device returns a legacy style device info packet.
 |-
-| <code><0x00><0x0B></code> || <code><uint32></code> || Return the capacity of the static data storage.
+| <code><0x00><0x0B></code> || <code><uint32><uint16></code> || Return the capacity of the static data storage and its page size. For write operations valid values of the address offset are limited to multiples of the page size.
 |-
 | <code><0x00><0x0C><uint32><uint16></code> || <code><uint8><...></code> || Read data from the static data storage from the specified offset with the specified length. The first byte of the response is the error code.
 |-
