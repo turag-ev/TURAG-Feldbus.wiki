@@ -47,7 +47,7 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | <code><0x00><0x0B></code> || <code><uint32></code> || Return the capacity of the static data storage.
 |-
-| <code><0x00><0x0C><uint32><uint16></code> || <uint8><...> || Read data from the static data storage from the specified offset with the specified length. The first byte of the response is the error code.
+| <code><0x00><0x0C><uint32><uint16></code> || <code><uint8><...></code> || Read data from the static data storage from the specified offset with the specified length. The first byte of the response is the error code.
 |-
 | <code><0x00><0x0D><uint32><...></code> || <code><uint8></code> || Write data to the static data storage at the specified offset. Returns an error code.
 |-
