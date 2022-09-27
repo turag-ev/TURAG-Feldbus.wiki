@@ -49,7 +49,7 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | <code><0x00><0x0C><uint32><uint16></code> || <code><uint8><...></code> || Read data from the static data storage from the specified offset with the specified length. The first byte of the response is the error code.
 |-
-| <code><0x00><0x0D><uint32><...></code> || <code><uint8></code> || Write data to the static data storage at the specified offset. Returns an error code.
+| <code><0x00><0x0D><uint32><...></code> || <code><uint8></code> || Write data to the static data storage at the specified offset. Returns an error code. The specified offset must be a multiple of the page size. If the supplied data is shorter than a multiple of the page size, the remaining data of the last page may be deleted.
 |-
 | <code><0x00><...></code> || &nbsp; || all other packages with leading 0x00 are reserved
 |}
@@ -120,7 +120,7 @@ It can sometimes be helpful for diagnostic purposes to know how long a device is
 For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the packet statistics or not.
 
 === Static storage ===
-The device may offer the possibility to store arbitrary static data to a non-volatile memoryby returning a static storage capacity greater than zero. The basic protocol offers functions to read and write to/from this store. The intepretation of this data is up to the device and/or the host. The available error codes returned by the read and write functions are 0: success, 1: offset/size error, 2: error on write.
+The device may offer the possibility to store arbitrary static data to a non-volatile memory by returning a static storage capacity greater than zero. The basic protocol offers functions to read and write to/from this store. Because often such a memory is organized in pages, the device can additionally return this page size, which limits the allowed address offsets for write operations to multiples of that value. The intepretation of the data is up to the device and/or the host. The available error codes returned by the read and write functions are 0: success, 1: offset/size error, 2: error on write.
 
 == Reserved broadcasts ==
 Broadcast address = 0 and matching checksum are not specified in the table.
