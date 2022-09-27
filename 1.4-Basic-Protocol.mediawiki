@@ -17,35 +17,41 @@ Packets specified here must be supported by all devices. Reserved packets must n
 
 {| class = "wikitable"
 |-
-! Data !! Description
+! Request !! Response !! Description
 |-
-| - || Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
+| - || <code><></code> ||  Availability Request ("Ping Package"): The slave responds with an empty packet to indicate its readiness
 |-
-| 0x00 || Output of [[1.4-Basic-Protocol#DeviceInfo|Device Info packet]]
+| <pre><0x00></pre> || ''11 byte'' || Output of [[1.4-Basic-Protocol#DeviceInfo|Device Info packet]]
 |-
-| 0x00&nbsp;0x00 || Return the device name (without '\0' character)
+| <pre><0x00><0x00></pre> || ''variabel'' || Return the device name (without '\0' character)
 |-
-| 0x00&nbsp;0x01 || Uptime counter output (uint32_t value; undefined if feature not available)
+| <code><0x00><0x01></code> || <code><uint32></code> || Uptime counter output (uint32_t value; undefined if feature not available)
 |-
-| 0x00&nbsp;0x02 || Return the version info string (without '\0' character)
+| <code><0x00><0x02></code> || ''variabel'' || Return the version info string (without '\0' character)
 |-
-| 0x00&nbsp;0x03 || Return the number of correctly received packets (uint32_t)
+| <code><0x00><0x03></code> || <code><uint32></code> || Return the number of correctly received packets (uint32_t)
 |-
-| 0x00&nbsp;0x04 || Return the number of buffer overflows (uint32_t)
+| <code><0x00><0x04></code> || <code><uint32></code> || Return the number of buffer overflows (uint32_t)
 |-
-| 0x00&nbsp;0x05 || Return the number of lost packets (uint32_t)
+| <code><0x00><0x05></code> || <code><uint32></code> || Return the number of lost packets (uint32_t)
 |-
-| 0x00&nbsp;0x06 || Return the number of checksum errors (uint32_t)
+| <code><0x00><0x06></code> || <code><uint32></code> || Return the number of checksum errors (uint32_t)
 |-
-| 0x00&nbsp;0x07 || Return all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
+| <code><0x00><0x07></code> || <code><uint32><uint32><uint32><uint32></code> || Return all four packet numbers in the following order: correct packets, buffer overflows, lost packets, checksum errors (4x uint32_t)
 |-
-| 0x00&nbsp;0x08 || Reset all 4 packet numbers (empty packet as answer)
+| <code><0x00><0x08></code> || <code><></code> || Reset all 4 packet numbers (empty packet as answer)
 |-
-| 0x00&nbsp;0x09 || Return the UUID of device (uint32_t)
+| <code><0x00><0x09></code> || <code><uint32></code> || Return the UUID of device (uint32_t)
 |-
-| 0x00&nbsp;0x0A || Return the extended device info packet. Not available when the device returns a legacy style device info packet.
+| <code><0x00><0x0A></code> || ''variabel'' || Return the extended device info packet. Not available when the device returns a legacy style device info packet.
 |-
-| 0x00&nbsp;* || all other packages with leading 0x00 are reserved
+| <code><0x00><0x0B></code> || <code><uint16></code> || Return the capacity of the static data storage.
+|-
+| <code><0x00><0x0C><uint16><uint16></code> || ''variabel'' || Read data from the static data storage from the specified address with the specified length.
+|-
+| <code><0x00><0x0D><uint16><...></code> || <code><uint8></code> || Write data to the static data storage at the specified address. Returns 0 on success.
+|-
+| <code><0x00><...></code> || &nbsp; || all other packages with leading 0x00 are reserved
 |}
 
 === Device-Info ===
@@ -113,6 +119,8 @@ It can sometimes be helpful for diagnostic purposes to know how long a device is
 === Packet statistics ===
 For diagnostic purposes, the slave can request information about the number of correctly transmitted packets and incorrect transmissions. To save memory, this feature can also be disabled. Bit 7 in byte 2 of the device info indicates whether the device provides the packet statistics or not.
 
+=== Static storage ===
+The device may offer the possibility to store arbitrary static data to a non-volatile memoryby returning a static storage capacity greater than zero. The basic protocol offers functions to read and write to/from this store. The intepretation of this data is up to the device and/or the host.
 
 == Reserved broadcasts ==
 Broadcast address = 0 and matching checksum are not specified in the table.
