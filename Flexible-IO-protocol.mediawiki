@@ -3,7 +3,7 @@ This protocol allows a device to define a table of registers which can be read a
 * the name of the register
 * the data type: char, short, long, float
 * the access mode: read-only or write-only
-* an optional conversion factor to be applied by the host when exchanging data values with the device
+* an optional floating point conversion factor to be applied by the host when exchanging data values with the device which can be used to automatically convert the raw register values into values with a physical dimension.
 
 == Commands ==
 ''The first byte of a packet (address) and the last (checksum) are left out in all packet descriptions/representations on this page.''
@@ -67,6 +67,8 @@ Available access modes:
 | 0 || Read-only: An input value, for example the reading of an adc measurement.
 |-
 | 1 || Write-only: An output value, for example the desired speed of a motor. The host can also read it, but the device must never change it by itself.
+|-
+| 2 || Read/Write: A value which can be written, but can also change by itself. 
 |}
 == Remarks ==
 * Valid register keys lie in the range from <code>0x01</code> to <code>0xFE</code>.
@@ -75,4 +77,6 @@ Available access modes:
 * When trying to read a register with a data type other than 1, 2, 4 or 6, it will not return any answer at all.
 * When trying to set a register which is read-only or has a data type other than 1, 2, 4 or 6, it will not return any answer at all.
 * When setting a value the host can either send 1, 2 or 4 bytes for data types 1, 2 or 4. Missing data will be set to zero, exceeding data is discarded.
-* If a device needs to support a register with read-write semantics (for example the speed of a motor), than this has to be modeled using two registers: a write-only register ("desired speed") and a read-only register ("measured/actual speed").
+* If the conversion factor of a register is set to 0.0, the host should return the raw value of the register instead of applying the factor and converting it to a floating point value.
+* If a device needs to support a register with read-write semantics which corresponds to a phyiscal value (for example the speed of a motor), this should be modeled using two registers: a write-only register ("desired speed") and a read-only register ("measured/actual speed"). 
+* If the values of two registers whose function would qualify them as being write-only depend on each other, for instance because there are two ways to do configure the same function, it is desirable have the second register reflect the change written to the first. In this case both registers should be configured for read/write access, which prevents the host from caching outdated register values.
