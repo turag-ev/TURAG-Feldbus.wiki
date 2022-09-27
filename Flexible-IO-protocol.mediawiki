@@ -66,7 +66,7 @@ Available access modes:
 |-
 | 0 || Read-only: An input value, for example the reading of an adc measurement.
 |-
-| 1 || Write-only: An output value, for example the desired speed of a motor. The host can also read it, but the device must never change it by itself. This allows the hos tto cache the values.
+| 1 || Write-only: An output value, for example the desired speed of a motor. The host can also read it, but the device must never change it by itself. This allows the host to cache the values.
 |-
 | 2 || Read/Write: A value which can be written, but can also change by itself. 
 |}
