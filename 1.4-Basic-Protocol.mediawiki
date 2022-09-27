@@ -45,11 +45,11 @@ Packets specified here must be supported by all devices. Reserved packets must n
 |-
 | <code><0x00><0x0A></code> || ''variabel'' || Return the extended device info packet. Not available when the device returns a legacy style device info packet.
 |-
-| <code><0x00><0x0B></code> || <code><uint16></code> || Return the capacity of the static data storage.
+| <code><0x00><0x0B></code> || <code><uint32></code> || Return the capacity of the static data storage.
 |-
-| <code><0x00><0x0C><uint16><uint16></code> || ''variabel'' || Read data from the static data storage from the specified address with the specified length.
+| <code><0x00><0x0C><uint32><uint16></code> || ''variabel'' || Read data from the static data storage from the specified offset with the specified length.
 |-
-| <code><0x00><0x0D><uint16><...></code> || <code><uint8></code> || Write data to the static data storage at the specified address. Returns 0 on success.
+| <code><0x00><0x0D><uint32><...></code> || <code><uint8></code> || Write data to the static data storage at the specified offset. Returns 0 on success.
 |-
 | <code><0x00><...></code> || &nbsp; || all other packages with leading 0x00 are reserved
 |}
