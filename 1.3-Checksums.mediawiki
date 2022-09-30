@@ -13,7 +13,7 @@
 |}
 
 == CRC-8/I-Code ==
-* Parameters: <code>width=8 poly=0x1d init=0xfd refin=false refout=false xorout=0x00 check=0x7e residue=0x00 name="CRC-8/I-CODE"</code><ref>http://reveng.sourceforge.net/crc-catalogue/1-15.htm#crc.cat-bits.8</ref>
+* Parameters: <code>width=8 poly=0x1d init=0xfd refin=false refout=false xorout=0x00 check=0x7e residue=0x00 name="CRC-8/I-CODE"</code><ref>http://reveng.sourceforge.net/crc-catalogue/1-15.htm#crc.cat.crc-8-i-code</ref>
 * detects all 1 bit errors, burst errors up to 8 bit and 2 bit errors up to 30 data bytes<ref>https://users.ece.cmu.edu/~koopman/crc/crc8.html</ref><ref>https://en.wikipedia.org/wiki/Mathematics_of_cyclic_redundancy_checks#Error_detection_strength</ref>
 
 == CRC-16/IBM-3740 ==
