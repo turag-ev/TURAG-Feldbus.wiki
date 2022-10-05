@@ -88,9 +88,11 @@ STM32 devices normally don't have dedicated bootloader flash sections. As it is 
 |-
 | <pre><0x15></pre> || <pre><address mode></pre> || Returns the app address mode used by the bootloader implementation. See below for possible values.
 |-
-| <pre><0x16><stack pointer, uint32><reset address, uint32></pre> || <pre><error code></pre> || Transmits the first two vector table entries of the user application to the bootloader. This command must be called before transmitting any of the user application code if the address mode is hidden vector. Returns an error code.
+| <pre><0x16><stack pointer, uint32>
+<reset address, uint32></pre> || <pre><error code></pre> || Transmits the first two vector table entries of the user application to the bootloader. This command must be called before transmitting any of the user application code if the address mode is hidden vector. Returns an error code.
 |-
-| <pre><0x17><stack pointer, uint32><reset address, uint32></pre> || <pre><error code></pre> || Commits the first two vector table entries of the user application to the flash. This function schould be called after the whole user application has been transmitted. Depending on the used address mode this function either<br/>- writes the user application reset vector to the dedicated flash page<br/>- checks whether the supplied reset vector can be found at the expected position in the vector table.<br />Returns an error code.
+| <pre><0x17><stack pointer, uint32>
+<reset address, uint32></pre> || <pre><error code></pre> || Commits the first two vector table entries of the user application to the flash. This function schould be called after the whole user application has been transmitted. Depending on the used address mode this function either<br/>- writes the user application reset vector to the dedicated flash page<br/>- checks whether the supplied reset vector can be found at the expected position in the vector table.<br />Returns an error code.
 |-
 | <pre><0x18></pre> || <pre><vector address, uint32></pre> || Informational command which returns the location in the flash where the bootloader will store the vector table entries of the user app.
 |}
