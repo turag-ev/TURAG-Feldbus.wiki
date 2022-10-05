@@ -15,7 +15,8 @@ The main assumption of the BMaX protocol is that the bootloader is always execut
 |-
 | <pre><0x01></pre> || <pre><mcu id, uint16></pre> || Returns the MCU ID.
 |-
-| <pre><0x02><mcu id, uint16><0x42><0x66></pre> || <pre><uint8></pre> || Unlocks the bootloader. Returns an error code (see below). This command must be executed before the flash memory can be accessed.
+| <pre><0x02><mcu id, uint16>
+<0x42><0x66></pre> || <pre><uint8></pre> || Unlocks the bootloader. Returns an error code (see below). This command must be executed before the flash memory can be accessed.
 |-
 | <pre><0x03></pre> || <pre><mcu id string, [n]></pre> || Returns the MCU ID string (excluding \0). This command is only available if the MCU ID is reported to be <code>0xFFFF</code>.
 |-
@@ -25,9 +26,11 @@ The main assumption of the BMaX protocol is that the bootloader is always execut
 |-
 | <pre><0x13><0|1></pre> || <pre><flashsize, uint32></pre> || If the second byte in the request is 0, the whole flash size is returned. If it is 1, the size of the flash which can be written by the bootloader is returned.
 |-
-| <pre><0xAA><address, uint32><data [n]></pre> || <pre><error code></pre> || Write data to the flash. The specific constraints of this command depend on the implementation, but normally the address needs to be a page boundary und the data size should be equal or less than a that of a flash page. Returns an error code (see below).
+| <pre><0xAA><address, uint32>
+<data [n]></pre> || <pre><error code></pre> || Write data to the flash. The specific constraints of this command depend on the implementation, but normally the address needs to be a page boundary und the data size should be equal or less than a that of a flash page. Returns an error code (see below).
 |-
-| <pre><0xAB><address, uint32><length, uint16></pre> || <pre><error code><data [n]></pre> || Reads data from the flash. Returns an error code (see below) and the requested amount of data. On error the data portion is undefined (but it has to be transmitted anyway, as the device has cannot send less than requested).
+| <pre><0xAB><address, uint32>
+<length, uint16></pre> || <pre><error code><data [n]></pre> || Reads data from the flash. Returns an error code (see below) and the requested amount of data. On error the data portion is undefined (but it has to be transmitted anyway, as the device has cannot send less than requested).
 |-
 | colspan="3" | '''Broadcasts ''' (The broadcast address <code>0x04</code>is omitted)
 |-
