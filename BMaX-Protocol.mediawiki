@@ -110,8 +110,7 @@ Returns an error code.
 |-
 | <code>0x00</code> || ''Dedicated page mode'': In this mode the stack address and the address of the reset handler are stored at a specific address in the flash in addition to the program on a separate flash page. This approach is always possible to implement but requires an additional erasable flash segment which may be wasteful on some F4 devices whose flash sectors are very large at the end of the flash.
 |-
-| <code>0x01</code> || ''Hidden in vector table'': This method makes use of reserved positions within the vector table itself. This is the
-// preferred option for any device which has suitable unused space within its vector table.
+| <code>0x01</code> || ''Hidden in vector table'': This method makes use of reserved positions within the vector table itself. This is the preferred option for any device which has suitable unused space within its vector table.
 |}
 
 
