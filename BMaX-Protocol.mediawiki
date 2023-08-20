@@ -79,7 +79,7 @@ STM32 devices normally don't have dedicated bootloader flash sections. As it is 
 * The bootloader is placed at the end of the flash, including its vector table. A second copy of the vector table is placed at the normal position at the beginning of the flash, so that the bootloader can start in absence of a user app. The linker script of the bootloader has to be adjusted accordingly.
 * Within the startup code of the bootloader the vector table which is situated at the end of the flash is copied to SRAM. The SRAM is mapped to address 0x00.
 * User application images do not need any knowledge of the bootloader.
-* When the host writes a new app image to the flash, the bootloader intercepts the first page and replaces the the first two entries of the vector table with its own to make sure it gets started first.
+* When the host writes a new app image to the flash, the bootloader intercepts the first page and replaces the first two entries of the vector table with its own to make sure it gets started first.
 * The host extracts the first two vector table entries of the user app image and transmits it separetely to the bootloader. 
 * The bootloader stores these two addresses at an implementation-defined position.
 * When the host asks to start the user app, the bootloader remaps the flash to 0x00 and jumps to the saved reset address of the user app.
