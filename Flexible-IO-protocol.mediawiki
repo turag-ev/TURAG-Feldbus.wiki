@@ -2,7 +2,7 @@ This protocol allows a device to define a table of registers which can be read a
 * an index key
 * the name of the register
 * the data type: char, short, long, float
-* the access mode: read-only or write-only
+* the access mode: read-only, write-only or read/write
 * an optional floating point conversion factor to be applied by the host when exchanging data values with the device which can be used to automatically convert the raw register values into values with a physical dimension.
 
 == Commands ==
